@@ -1,40 +1,51 @@
-# Kittygram - containerised deployment
+# Kittygram — контейнеризация и деплой
 
-Final assignment of the infrastructure sprint: take the Kittygram cat service
-(Django backend, React frontend) and make it run in containers with CI/CD.
+Финальное задание инфраструктурного спринта Яндекс Практикума: взять сервис
+Kittygram (Django-бэкенд, React-фронтенд) и запустить его в контейнерах с CI/CD.
 
-## What is in the repository
+## Что внутри
 
 ```
-backend/            Django REST API for cats and their achievements
-frontend/           React single-page app
-nginx/              reverse-proxy configuration and Dockerfile
-docker-compose.yml  backend, frontend, gateway and database services
-tests/              Practicum checks for the compose setup
+backend/            Django REST API для котов и их достижений
+frontend/           одностраничное приложение на React
+nginx/              конфигурация обратного прокси и Dockerfile
+docker-compose.yml  бэкенд, фронтенд, шлюз и база данных
+tests/              проверки Практикума для compose-сборки
 ```
 
-## What the assignment asked for
+## Что требовалось по заданию
 
-- Run Kittygram in containers.
-- Build and publish the images to Docker Hub.
-- Deploy on a server through GitHub Actions on every push to `main`.
-- Send a Telegram message when the deploy succeeds.
+- Запустить Kittygram в контейнерах.
+- Собирать и публиковать образы на Docker Hub.
+- Деплоить на сервер через GitHub Actions по каждому пущу в `main`.
+- Отправлять сообщение в Telegram после успешного деплоя.
 
-## Run locally
+## Требования
+
+- Docker с плагином Compose
+- Файл `.env` с секретами (шаблон — `.env.example`)
+
+## Как запустить
 
 ```bash
-cp .env.example .env      # fill in the secrets
+cp .env.example .env      # заполнить секреты
 docker compose up -d --build
 ```
 
-The gateway then serves the app on port 80.
+Шлюз после этого отдаёт приложение на 80 порту.
 
-## Tests
+## Тесты
 
 ```bash
 pip install -r backend/requirements.txt
 pytest
 ```
 
-The suite validates that the compose file names the expected images, that the
-required files exist and that the settings are complete.
+Проверки валидируют, что compose-файл ссылается на нужные образы, что все
+необходимые файлы на месте и что настройки заполнены.
+
+## Примечания
+
+Workflow `.github/workflows/main.yml` требует секретов `DOCKER_USERNAME`,
+`DOCKER_PASSWORD`, `TELEGRAM_TOKEN` и `TELEGRAM_TO`. Без них шаг логина в
+Docker Hub падает — остальные джобы после него не выполняются.
